@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENTE
+  ADMIN
+}
+
+enum StatusReserva {
+  CONFIRMADA
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  senha     String
+  role      Role      @default(CLIENTE)
+  criadoEm  DateTime  @default(now())
+  profile   Profile?
+  reservas  Reserva[]
+}
+
+model Profile {
+  id       Int     @id @default(autoincrement())
+  nome     String
+  telefone String?
+  cnh      String? @unique
+  userId   Int     @unique
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Categoria {
+  id           Int       @id @default(autoincrement())
+  nome         String    @unique
+  valor_diaria Float
+  descricao    String?
+  veiculos     Veiculo[]
+}
+
+model Veiculo {
+  id            Int       @id @default(autoincrement())
+  placa         String    @unique
+  modelo        String
+  ano           Int
+  cor           String
+  quilometragem Int       @default(0)
+  categoriaId   Int
+  categoria     Categoria @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  reservas      Reserva[]
+}
+
+model Reserva {
+  id          Int           @id @default(autoincrement())
+  data_inicio DateTime
+  data_fim    DateTime
+  valor_total Float
+  status      StatusReserva @default(CONFIRMADA)
+  userId      Int
+  veiculoId   Int
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  veiculo     Veiculo       @relation(fields: [veiculoId], references: [id], onDelete: Restrict)
+
+  @@index([veiculoId, data_inicio, data_fim])
+  @@index([userId])
+}
