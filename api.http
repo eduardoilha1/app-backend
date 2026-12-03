@@ -1,0 +1,43 @@
+@url = http://localhost:3000
+
+### Login como admin
+# @name admin
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@locadora.com", "senha": "admin123" }
+
+### Login como cliente
+# @name cliente
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{ "email": "cliente@locadora.com", "senha": "cliente123" }
+
+### Catálogo com filtros
+GET {{url}}/veiculos?categoriaId=1&precoMax=150
+
+### Nova categoria (admin)
+POST {{url}}/categorias
+Authorization: Bearer {{admin.response.body.access_token}}
+Content-Type: application/json
+
+{ "nome": "Picape", "valor_diaria": 249.9 }
+
+### Novo veículo (admin)
+POST {{url}}/veiculos
+Authorization: Bearer {{admin.response.body.access_token}}
+Content-Type: application/json
+
+{ "placa": "XYZ2A34", "modelo": "VW Polo", "ano": 2025, "cor": "Azul", "quilometragem": 0, "categoriaId": 1 }
+
+### Reservar (cliente) - ajuste as datas para o futuro
+POST {{url}}/reservas
+Authorization: Bearer {{cliente.response.body.access_token}}
+Content-Type: application/json
+
+{ "veiculoId": 1, "data_inicio": "2027-01-10", "data_fim": "2027-01-13" }
+
+### Histórico do cliente
+GET {{url}}/reservas/minhas
+Authorization: Bearer {{cliente.response.body.access_token}}
